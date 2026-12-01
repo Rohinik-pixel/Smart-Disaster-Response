@@ -1,0 +1,6 @@
+{
+  "name": "AegisGeo — Agentic AI Disaster Assessment & Response",
+  "description": "Multimodal satellite and UAV disaster assessment platform with photogrammetric georeferencing, Google Maps geospatial routing, and Gemini-powered multi-agent emergency response planning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

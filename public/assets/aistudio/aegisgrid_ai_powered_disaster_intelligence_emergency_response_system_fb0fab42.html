@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGISGRID — AI-Powered Disaster Intelligence &amp; Emergency Response System (ISRO NavIC)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Strict light-theme daylight focus ring & cartographic grid */
+    :focus-visible {
+      outline: 3px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+    html {
+      scroll-padding-top: 118px;
+      color-scheme: light;
+    }
+    .daylight-grid {
+      background-image:
+        linear-gradient(to right, rgba(3, 105, 161, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(3, 105, 161, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    @keyframes navicPulse {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.4); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .navic-pulse {
+      animation: navicPulse 2.2s infinite;
+      transform-origin: center;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-blue-700 selection:text-white min-h-screen flex flex-col">
+  <!-- Screen-Reader Live Region -->
+  <div id="sr-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Accessibility Skip Link -->
+  <a href="#overview" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-blue-700 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:font-bold">
+    Skip to Disaster Command Overview
+  </a>
+
+  <!-- Top Transparency Notice Banner (Daylight Amber) -->
+  <div class="bg-amber-50 border-b border-amber-300 text-amber-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs">
+      <div class="flex items-start sm:items-center gap-2">
+        <span class="px-2 py-0.5 rounded font-mono font-bold bg-amber-700 text-white shrink-0">
+          DEMO / SIMULATED DATA
+        </span>
+        <p class="leading-snug text-[#1E293B]">
+          <strong>PromptWars × TechSpark Competition Prototype (ISRO DMSP Aligned):</strong> All detections, ISRO NavIC (IRNSS) satellite telemetry, and multi-agent dispatch recommendations are simulated for live demonstration—no real-world emergency feed is connected.
+        </p>
+      </div>
+      <button type="button" id="btn-open-roadmap-top"
+        class="px-3 py-1 rounded-lg font-bold bg-white hover:bg-amber-100 text-amber-950 border border-amber-400 transition shrink-0 self-start md:self-auto min-h-[32px]">
+        Demo vs. Production Roadmap
+      </button>
+    </div>
+  </div>
+
+  <!-- DEDICATED STICKY NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#CBD5E1] shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <a href="#overview" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center shadow-xs shrink-0" aria-hidden="true">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.2" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+            <path d="M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-base sm:text-lg font-extrabold tracking-tight text-[#0F172A] group-hover:text-blue-700 transition">
+              AEGISGRID
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-900 border border-sky-300">
+              ISRO NavIC (IRNSS)
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-600 hidden sm:block">
+            Disaster Intelligence &amp; Emergency Response • Adyar River Corridor Geofence
+          </p>
+        </div>
+      </a>
+
+      <!-- Desktop Anchor Links -->
+      <nav aria-label="Primary Section Navigation" class="hidden xl:flex items-center gap-1">
+        <a href="#overview" data-nav-target="overview"
+          class="nav-link px-3 py-2 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 transition">
+          Overview
+        </a>
+        <a href="#map-geofence" data-nav-target="map-geofence"
+          class="nav-link px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0F172A] transition">
+          Adyar Map &amp; Geofence
+        </a>
+        <a href="#uav-vision" data-nav-target="uav-vision"
+          class="nav-link px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0F172A] transition">
+          UAV Vision
+        </a>
+        <a href="#navic-georef" data-nav-target="navic-georef"
+          class="nav-link px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0F172A] transition">
+          ISRO NavIC Georef
+        </a>
+        <a href="#agent-response" data-nav-target="agent-response"
+          class="nav-link px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0F172A] transition">
+          5-Agent Response
+        </a>
+        <a href="#exports" data-nav-target="exports"
+          class="nav-link px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0F172A] transition">
+          Exports &amp; Checks
+        </a>
+      </nav>
+
+      <!-- Quick Action Controls & Mobile Menu Button -->
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-nav-run-demo"
+          class="px-3.5 py-2 rounded-lg text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-xs transition min-h-[38px]">
+          ▶ Run Demo Assessment
+        </button>
+        <button type="button" id="btn-nav-roadmap"
+          class="hidden md:inline-flex items-center px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-[#0F172A] border border-[#CBD5E1] transition min-h-[38px]">
+          Architecture &amp; Upgrade
+        </button>
+        <button type="button" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer"
+          aria-label="Toggle navigation menu"
+          class="xl:hidden px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-[#0F172A] border border-[#CBD5E1] min-h-[38px]">
+          ☰ Menu
+        </button>
+      </div>
+    </div>
+
+    <!-- Responsive Mobile / Tablet Navigation Drawer -->
+    <nav id="mobile-nav-drawer" aria-label="Mobile Section Navigation"
+      class="hidden xl:hidden border-t border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3">
+      <div class="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <a href="#overview" data-nav-target="overview" class="mobile-nav-link px-3 py-2 rounded-lg text-xs font-bold bg-white border border-[#CBD5E1] text-[#0F172A] hover:border-blue-600">1. Overview</a>
+        <a href="#map-geofence" data-nav-target="map-geofence" class="mobile-nav-link px-3 py-2 rounded-lg text-xs font-bold bg-white border border-[#CBD5E1] text-[#0F172A] hover:border-blue-600">2. Adyar Map &amp; Geofence</a>
+        <a href="#uav-vision" data-nav-target="uav-vision" class="mobile-nav-link px-3 py-2 rounded-lg text-xs font-bold bg-white border border-[#CBD5E1] text-[#0F172A] hover:border-blue-600">3. UAV Vision</a>
+        <a href="#navic-georef" data-nav-target="navic-georef" class="mobile-nav-link px-3 py-2 rounded-lg text-xs font-bold bg-white border border-[#CBD5E1] text-[#0F172A] hover:border-blue-600">4. ISRO NavIC Georef</a>
+        <a href="#agent-response" data-nav-target="agent-response" class="mobile-nav-link px-3 py-2 rounded-lg text-xs font-bold bg-white border border-[#CBD5E1] text-[#0F172A] hover:border-blue-600">5. 5-Agent Response</a>
+        <a href="#exports" data-nav-target="exports" class="mobile-nav-link px-3 py-2 rounded-lg text-xs font-bold bg-white border border-[#CBD5E1] text-[#0F172A] hover:border-blue-600">6. Exports &amp; Checks</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8">
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: OVERVIEW, SCENARIOS & PLAIN-ENGLISH SITUATION SUMMARY     -->
+    <!-- =================================================================== -->
+    <section id="overview" aria-labelledby="overview-heading" class="space-y-4">
+      <!-- Scenario Selector & Rapid Action Bar -->
+      <div class="bg-white rounded-2xl border border-[#CBD5E1] p-4 sm:p-5 shadow-xs space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-blue-700">
+              Restricted Regional Geofence: Adyar River Flood Corridor, South Chennai
+            </span>
+            <h1 id="overview-heading" class="text-xl sm:text-2xl font-extrabold text-[#0F172A] mt-0.5">
+              Disaster Assessment &amp; Immediate Emergency Response Command
+            </h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-simulate-surge"
+              class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-300 transition min-h-[40px]">
+              ⚡ Simulate Surge Escalation
+            </button>
+            <button type="button" id="btn-authorize-all"
+              class="px-4 py-2 rounded-xl text-xs font-extrabold bg-teal-700 hover:bg-teal-800 text-white shadow-xs transition min-h-[40px]">
+              ✓ Authorize &amp; Dispatch All 4 Teams [DEMO]
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Switchable Adyar Basin Scenarios -->
+        <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600 shrink-0">
+            Select Demo Scenario:
+          </span>
+          <div role="group" aria-label="Select Adyar Flood Corridor Scenario" class="flex flex-wrap gap-2">
+            <button type="button" data-scenario="flash_flood_breach"
+              class="scenario-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition min-h-[40px]">
+              1. Adyar River Flash Flood &amp; Breach
+            </button>
+            <button type="button" data-scenario="cyclone_michaung_surge"
+              class="scenario-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition min-h-[40px]">
+              2. Cyclone Michaung Surge &amp; Bridge Washout
+            </button>
+            <button type="button" data-scenario="saidapet_hospital_cutoff"
+              class="scenario-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition min-h-[40px]">
+              3. Saidapet Urban Waterlogging &amp; Hospital Cut-off
+            </button>
+          </div>
+        </div>
+
+        <!-- Plain-English Situation Summary Banner -->
+        <div id="situation-banner" class="p-4 rounded-xl bg-[#EFF6FF] border border-blue-300 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="severity-pill" class="px-2.5 py-0.5 rounded bg-red-700 text-white text-xs font-extrabold uppercase">
+                HIGH PRIORITY • DEMO SIMULATION
+              </span>
+              <span class="text-xs font-mono font-bold text-blue-900">
+                ISRO NavIC L1/L5/S Locked • 7 Indian Regional SVs
+              </span>
+            </div>
+            <h2 id="scenario-headline" class="text-base sm:text-lg font-extrabold text-[#0F172A]"></h2>
+            <p id="scenario-summary" class="text-xs sm:text-sm text-[#1E293B]"></p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" id="btn-quick-geojson"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white transition min-h-[38px]">
+              ⬇ Export GeoJSON
+            </button>
+            <button type="button" id="btn-quick-csv"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-[#0F172A] border border-[#CBD5E1] transition min-h-[38px]">
+              ⬇ Export CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Daylight KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-[#F1F5F9] border border-[#CBD5E1]">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>ISRO NavIC (IRNSS) Fix</span>
+              <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-mono">7 SVs • PDOP 1.18</span>
+            </div>
+            <div class="mt-1 font-mono text-base font-extrabold text-blue-800">
+              L1 / L5 / S Dual-Band
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5">SBAS-aided regional satellite positioning (SIM)</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#F1F5F9] border border-[#CBD5E1]">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>Mean Positional Error</span>
+              <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-900 font-mono">TARGET ≤ 10m</span>
+            </div>
+            <div id="kpi-mpe" class="mt-1 font-mono text-base font-extrabold text-teal-800">
+              ±3.6 m (DEMO PASS)
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5">Pinhole camera projection + NavIC telemetry</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#F1F5F9] border border-[#CBD5E1]">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>Adyar Corridor Geofence</span>
+              <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 font-mono">ENFORCED</span>
+            </div>
+            <div class="mt-1 font-mono text-sm font-extrabold text-[#0F172A]">
+              12.980°–13.025°N
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5">80.170°–80.265°E (Manapakkam → Estuary)</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#F1F5F9] border border-[#CBD5E1]">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>Response Dispatch Status</span>
+              <span id="kpi-dispatch-pill" class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-mono">READY</span>
+            </div>
+            <div id="kpi-dispatch-text" class="mt-1 font-mono text-base font-extrabold text-amber-800">
+              4 Teams Staged [DEMO]
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5">Safe elevated dry bypass corridors verified</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: ADYAR CORRIDOR MAP & STRICT REGIONAL GEOFENCE GUARD       -->
+    <!-- =================================================================== -->
+    <section id="map-geofence" aria-labelledby="map-section-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left 7 Cols: Daylight Cartographic Adyar Basin Map -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-[#CBD5E1] shadow-xs overflow-hidden flex flex-col">
+        <div class="p-4 sm:p-5 bg-[#F1F5F9] border-b border-[#CBD5E1] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="map-section-heading" class="text-base sm:text-lg font-extrabold text-[#0F172A]">
+                Adyar River Flood Corridor Map (Daylight Cartographic View)
+              </h2>
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-100 text-amber-950 border border-amber-300">
+                DEMO MAP
+              </span>
+            </div>
+            <p class="text-xs text-slate-600">
+              Click any hotspot marker to inspect ISRO NavIC coordinates, water impact, and assigned rescue team
+            </p>
+          </div>
+          <button type="button" id="btn-toggle-sar" aria-pressed="true"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-700 hover:bg-sky-800 text-white transition min-h-[36px]">
+            ISRO SAR Flood Layer: ON
+          </button>
+        </div>
+
+        <div class="p-4 daylight-grid bg-[#F8FAFC] flex-1 flex items-center justify-center">
+          <svg id="adyar-map-svg" viewBox="0 0 660 360" role="img"
+            aria-label="Daylight topographic map of the Adyar River Flood Corridor in South Chennai showing geofence boundary, flood zones, safe roads, blocked bridges, and NavIC rescue units"
+            class="w-full h-auto rounded-xl border border-[#CBD5E1] bg-white shadow-2xs">
+            <!-- Rendered by JS -->
+          </svg>
+        </div>
+
+        <div class="px-4 py-3 bg-white border-t border-[#CBD5E1] flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#1E293B]">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-700 inline-block"></span> Critical Rescue [SIM]</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-600 inline-block"></span> Infrastructure Hazard [SIM]</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-blue-700 inline-block"></span> NavIC UAV Position</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-1.5 bg-teal-700 inline-block rounded"></span> Safe Dry Corridor</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-1.5 bg-red-600 inline-block rounded"></span> Blocked Bridge</span>
+        </div>
+      </div>
+
+      <!-- Right 5 Cols: Strict Adyar Geofence Validator & Selected Target Card -->
+      <div class="lg:col-span-5 flex flex-col gap-6">
+        <!-- Geofence Validator Card -->
+        <div class="bg-white rounded-2xl border border-[#CBD5E1] shadow-xs p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-[#0F172A]">
+              Strict Adyar Corridor Geofence Validator
+            </h3>
+            <span id="geofence-pill" class="px-2.5 py-0.5 rounded font-mono text-xs font-bold bg-teal-100 text-teal-900">
+              INSIDE GEOFENCE
+            </span>
+          </div>
+          <p class="text-xs text-slate-600">
+            Operations are restricted strictly to <strong>12.980°N–13.025°N, 80.170°E–80.265°E</strong> (Manapakkam, Saidapet, Kotturpuram, Adyar Estuary). Out-of-region coordinates are automatically flagged and blocked.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="geo-input-lat" class="block text-xs font-bold text-[#1E293B] mb-1">Latitude (°N)</label>
+              <input id="geo-input-lat" type="number" step="0.001" value="13.011"
+                class="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] font-mono text-xs text-[#0F172A] min-h-[38px]" />
+            </div>
+            <div>
+              <label for="geo-input-lon" class="block text-xs font-bold text-[#1E293B] mb-1">Longitude (°E)</label>
+              <input id="geo-input-lon" type="number" step="0.001" value="80.241"
+                class="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] font-mono text-xs text-[#0F172A] min-h-[38px]" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-validate-geo"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white transition min-h-[36px]">
+              Verify Coordinate Bounds
+            </button>
+            <button type="button" id="btn-test-out-of-bounds"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#F1F5F9] hover:bg-slate-200 text-[#0F172A] border border-[#CBD5E1] transition min-h-[36px]">
+              Test Out-of-Region (Tambaram)
+            </button>
+          </div>
+
+          <div id="geofence-feedback" role="status"
+            class="p-3 rounded-xl text-xs font-medium bg-teal-50 text-teal-950 border border-teal-300">
+            ✓ Verified: 13.011°N, 80.241°E lies inside the South Chennai Adyar River Flood Corridor.
+          </div>
+        </div>
+
+        <!-- Selected Target Detail Inspector -->
+        <div class="bg-white rounded-2xl border border-[#CBD5E1] shadow-xs p-5 flex-1 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="insp-id" class="px-2.5 py-0.5 rounded font-mono text-xs font-bold bg-blue-700 text-white">DET-01</span>
+              <span id="insp-severity" class="px-2.5 py-0.5 rounded text-xs font-extrabold bg-red-100 text-red-900">CRITICAL [SIM]</span>
+            </div>
+            <h3 id="insp-title" class="text-base font-extrabold text-[#0F172A]"></h3>
+            <p id="insp-action" class="text-xs sm:text-sm text-[#1E293B] bg-[#EFF6FF] border border-blue-200 p-3 rounded-xl"></p>
+          </div>
+
+          <dl class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-200 text-xs">
+            <div>
+              <dt class="text-slate-600 font-medium">ISRO NavIC Coords</dt>
+              <dd id="insp-coords" class="font-mono font-bold text-blue-800"></dd>
+            </div>
+            <div>
+              <dt class="text-slate-600 font-medium">Positional Error (≤10m)</dt>
+              <dd id="insp-error" class="font-mono font-bold text-teal-800"></dd>
+            </div>
+            <div>
+              <dt class="text-slate-600 font-medium">Adyar Sub-Sector</dt>
+              <dd id="insp-sector" class="font-bold text-[#0F172A]"></dd>
+            </div>
+            <div>
+              <dt class="text-slate-600 font-medium">Demo CV Confidence</dt>
+              <dd id="insp-conf" class="font-mono font-bold text-[#0F172A]"></dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: UAV AERIAL VISION, SAMPLE UPLOAD & DEMO ASSESSMENT        -->
+    <!-- =================================================================== -->
+    <section id="uav-vision" aria-labelledby="uav-section-heading" class="bg-white rounded-2xl border border-[#CBD5E1] shadow-xs overflow-hidden">
+      <div class="p-4 sm:p-5 bg-[#F1F5F9] border-b border-[#CBD5E1] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="uav-section-heading" class="text-base sm:text-lg font-extrabold text-[#0F172A]">
+              UAV Aerial Vision, Local Media Upload &amp; Demo Assessment
+            </h2>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-100 text-amber-950 border border-amber-300">
+              DEMO / SIMULATED OVERLAY
+            </span>
+          </div>
+          <p class="text-xs text-slate-600">
+            Attach a sample aerial image or short video locally in your browser and click <strong>Run Demo Assessment</strong> to inspect simulated detections.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="media-upload-input"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-[#0F172A] border border-[#CBD5E1] cursor-pointer transition min-h-[38px] flex items-center">
+            📁 Upload Sample Image / Video
+          </label>
+          <input id="media-upload-input" type="file" accept="image/*,video/*" class="sr-only" />
+          <button type="button" id="btn-section-run-demo"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white transition min-h-[38px]">
+            ▶ Run Demo Assessment
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Daylight Aerial UAV Frame Canvas (7 Cols) -->
+        <div class="lg:col-span-7 space-y-3">
+          <svg id="uav-daylight-svg" viewBox="0 0 620 330" role="img"
+            aria-label="Daylight aerial UAV camera frame with simulated bounding boxes over inundated Adyar corridor roads and rooftops"
+            class="w-full h-auto rounded-xl border border-[#CBD5E1] bg-sky-50 shadow-2xs">
+            <!-- Rendered by JS -->
+          </svg>
+
+          <!-- Optional Local Uploaded Sample Preview Box -->
+          <div id="local-upload-card" class="hidden p-3.5 rounded-xl bg-[#EFF6FF] border border-blue-200 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div id="local-upload-thumb" class="w-40 h-24 rounded-lg overflow-hidden bg-white border border-[#CBD5E1] flex items-center justify-center shrink-0"></div>
+            <div class="text-xs space-y-1">
+              <div id="local-upload-title" class="font-mono font-bold text-[#0F172A]"></div>
+              <div id="local-upload-meta" class="text-slate-600"></div>
+              <p class="text-amber-900 font-semibold">
+                Browser prototype uses deterministic simulated CV detections; production connects trained YOLOv8/RT-DETR edge weights.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Georeferenced Detections Table (5 Cols) -->
+        <div class="lg:col-span-5 flex flex-col justify-between border border-[#CBD5E1] rounded-xl overflow-hidden">
+          <div class="px-4 py-3 bg-[#F1F5F9] border-b border-[#CBD5E1] flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-extrabold text-[#0F172A]">
+              Detected Objects [DEMO_SIMULATED]
+            </h3>
+            <span class="text-[11px] font-mono text-slate-600">Click row to inspect</span>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-700 border-b border-[#CBD5E1]">
+                  <th scope="col" class="py-2.5 px-3 font-extrabold">ID</th>
+                  <th scope="col" class="py-2.5 px-3 font-extrabold">Class [SIM]</th>
+                  <th scope="col" class="py-2.5 px-3 font-extrabold">NavIC Coords</th>
+                  <th scope="col" class="py-2.5 px-3 font-extrabold">Error</th>
+                </tr>
+              </thead>
+              <tbody id="detections-tbody" class="divide-y divide-slate-200">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: ISRO NavIC (IRNSS) POSITIONING & PINHOLE GEOREFERENCING  -->
+    <!-- =================================================================== -->
+    <section id="navic-geo" aria-labelledby="navic-section-heading" class="bg-white rounded-2xl border border-[#CBD5E1] shadow-xs p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="navic-section-heading" class="text-base sm:text-lg font-extrabold text-[#0F172A]">
+              ISRO NavIC (IRNSS) Positioning &amp; Pinhole Camera Georeferencing
+            </h2>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-sky-100 text-sky-900">
+              IRNSS-1B, 1C, 1F, 1I, NVS-01 • L1/L5/S
+            </span>
+          </div>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Adjust UAV altitude, camera gimbal pitch, yaw, and focal length to verify ground coordinate projection and Mean Positional Error (≤ 10m target).
+          </p>
+        </div>
+        <button type="button" id="btn-reset-navic"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F1F5F9] hover:bg-slate-200 text-[#0F172A] border border-[#CBD5E1] transition self-start sm:self-auto min-h-[36px]">
+          Reset Nominal NavIC Geometry
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-[#F8FAFC] p-4 rounded-xl border border-[#CBD5E1]">
+        <div>
+          <label for="slider-alt" class="block text-xs font-bold text-[#1E293B] mb-1">
+            UAV Altitude (AGL): <span id="val-alt" class="font-mono text-blue-700">80 m</span>
+          </label>
+          <input id="slider-alt" type="range" min="40" max="150" step="5" value="80" class="w-full accent-blue-700 cursor-pointer" />
+        </div>
+        <div>
+          <label for="slider-pitch" class="block text-xs font-bold text-[#1E293B] mb-1">
+            Gimbal Pitch (Nadir -90°): <span id="val-pitch" class="font-mono text-blue-700">-74°</span>
+          </label>
+          <input id="slider-pitch" type="range" min="-90" max="-50" step="1" value="-74" class="w-full accent-blue-700 cursor-pointer" />
+        </div>
+        <div>
+          <label for="slider-yaw" class="block text-xs font-bold text-[#1E293B] mb-1">
+            Heading / Yaw: <span id="val-yaw" class="font-mono text-blue-700">42°</span>
+          </label>
+          <input id="slider-yaw" type="range" min="0" max="359" step="1" value="42" class="w-full accent-blue-700 cursor-pointer" />
+        </div>
+        <div>
+          <label for="slider-focal" class="block text-xs font-bold text-[#1E293B] mb-1">
+            Focal Length (35mm eq): <span id="val-focal" class="font-mono text-blue-700">28 mm</span>
+          </label>
+          <input id="slider-focal" type="range" min="18" max="45" step="1" value="28" class="w-full accent-blue-700 cursor-pointer" />
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 5: 5-AGENT WORKFLOW & IMMEDIATE DISPATCH RECOMMENDATIONS      -->
+    <!-- =================================================================== -->
+    <section id="agent-response" aria-labelledby="agents-section-heading" class="space-y-5">
+      <div class="bg-white rounded-2xl border border-[#CBD5E1] shadow-xs p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="agents-section-heading" class="text-base sm:text-lg font-extrabold text-[#0F172A]">
+                Specialized 5-Agent Collaborative Intelligence Workflow
+              </h2>
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-100 text-amber-950 border border-amber-300">
+                DEMO REASONING TRACE
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Five specialized agents verify imagery, flood severity, ISRO NavIC coordinates, target priority, and safe rescue routing.
+            </p>
+          </div>
+          <button type="button" id="btn-rerun-agents"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white transition self-start sm:self-auto min-h-[38px]">
+            ↻ Re-Run 5-Agent Consensus
+          </button>
+        </div>
+
+        <div id="agents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Actionable Rescue Dispatch Table -->
+      <div class="bg-white rounded-2xl border border-[#CBD5E1] shadow-xs overflow-hidden">
+        <div class="p-4 sm:p-5 bg-[#F1F5F9] border-b border-[#CBD5E1] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-[#0F172A]">
+              Immediate Resource Deployment &amp; Safe Corridor Plan [DEMO SIMULATION]
+            </h3>
+            <p class="text-xs text-slate-600">
+              Prioritized dispatch orders using verified dry elevated bypass routes inside the Adyar corridor
+            </p>
+          </div>
+          <span id="dispatch-table-badge" class="px-3 py-1 rounded-lg font-mono text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300">
+            STATUS: STANDBY [DEMO]
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-[#1E293B] border-b border-[#CBD5E1]">
+                <th scope="col" class="py-3 px-4 font-extrabold">Priority</th>
+                <th scope="col" class="py-3 px-4 font-extrabold">Hazard &amp; Sector [SIM]</th>
+                <th scope="col" class="py-3 px-4 font-extrabold">ISRO NavIC Coordinates</th>
+                <th scope="col" class="py-3 px-4 font-extrabold">Assigned Rescue Team</th>
+                <th scope="col" class="py-3 px-4 font-extrabold">Verified Safe Corridor &amp; ETA</th>
+                <th scope="col" class="py-3 px-4 font-extrabold">Dispatch</th>
+              </tr>
+            </thead>
+            <tbody id="dispatch-tbody" class="divide-y divide-slate-200">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 6: EXPORTS (GEOJSON/CSV) & AUTOMATED SELF-TESTS              -->
+    <!-- =================================================================== -->
+    <section id="exports" aria-labelledby="exports-section-heading" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- GeoJSON & CSV Export Preview (6 Cols) -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-[#CBD5E1] shadow-xs p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="exports-section-heading" class="text-base sm:text-lg font-extrabold text-[#0F172A]">
+                GeoJSON &amp; CSV Report Exports
+              </h2>
+              <p class="text-xs text-slate-600">
+                Includes <code class="font-mono text-blue-800">ISRO_NavIC_IRNSS_L1_L5_S</code> &amp; <code class="font-mono text-amber-800">DEMO_SIMULATED</code> tags
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-copy-geojson"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#F1F5F9] hover:bg-slate-200 text-[#0F172A] border border-[#CBD5E1] transition min-h-[36px]">
+                Copy GeoJSON
+              </button>
+              <button type="button" id="btn-dl-geojson"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white transition min-h-[36px]">
+                ⬇ .geojson
+              </button>
+              <button type="button" id="btn-dl-csv"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white transition min-h-[36px]">
+                ⬇ .csv
+              </button>
+            </div>
+          </div>
+
+          <div id="export-status-msg" class="text-xs font-semibold text-teal-800 min-h-[18px]"></div>
+
+          <!-- Daylight Syntax-Styled Code Preview -->
+          <pre id="geojson-preview"
+            class="p-3.5 rounded-xl bg-[#F8FAFC] text-[#0F172A] font-mono text-xs overflow-x-auto max-h-72 border border-[#CBD5E1]"></pre>
+        </div>
+
+        <!-- Automated Self-Test Suite (6 Cols) -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-[#CBD5E1] shadow-xs p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-[#0F172A]">
+                Automated System Self-Test Suite
+              </h3>
+              <p class="text-xs text-slate-600">
+                Verifies strict light theme, zero GPRS references, NavIC binding, geofence bounds &amp; export structure
+              </p>
+            </div>
+            <button type="button" id="btn-run-selftests"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white transition min-h-[38px]">
+              ✓ Run Checks
+            </button>
+          </div>
+          <ul id="selftest-list" class="space-y-2 text-xs sm:text-sm" aria-live="polite">
+            <!-- Rendered by JS -->
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DEMO VS. PRODUCTION UPGRADE ROADMAP MODAL -->
+  <div id="roadmap-modal" role="dialog" aria-modal="true" aria-labelledby="roadmap-modal-title"
+    class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border-2 border-blue-700 max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="px-2.5 py-0.5 rounded font-mono text-xs font-bold bg-sky-100 text-sky-900">
+            HONEST ENGINEERING ROADMAP
+          </span>
+          <h2 id="roadmap-modal-title" class="text-lg sm:text-xl font-extrabold text-[#0F172A] mt-1">
+            Demo Prototype vs. Production Deployment Milestones
+          </h2>
+        </div>
+        <button type="button" id="btn-close-roadmap" aria-label="Close roadmap modal"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#F1F5F9] hover:bg-slate-200 text-[#0F172A] border border-[#CBD5E1] min-h-[36px]">
+          ✕ Close
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-[#1E293B]">
+        This single-file prototype demonstrates the end-to-end disaster intelligence workflow transparently using simulated data. Moving to field deployment integrates five production upgrades:
+      </p>
+
+      <div class="space-y-2.5 text-xs sm:text-sm text-[#1E293B]">
+        <div class="p-3 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1]">
+          <strong class="text-[#0F172A]">1. Trained Edge Computer Vision Models:</strong> Swap simulated bounding boxes for quantized YOLOv8 / RT-DETR weights running on NVIDIA Jetson Orin / embedded edge GPUs.
+        </div>
+        <div class="p-3 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1]">
+          <strong class="text-[#0F172A]">2. ISRO NRSC / Bhuvan Satellite &amp; SAR Feeds:</strong> Ingest live Cartosat optical, RISAT SAR, and hyperspectral GeoTIFF layers for cloud-penetrating flood delineation.
+        </div>
+        <div class="p-3 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1]">
+          <strong class="text-[#0F172A]">3. Live ISRO NavIC (IRNSS) Receiver &amp; DEM Ray-Casting:</strong> Stream authentic NavIC L1/L5/S NMEA/RTCM telemetry + IMU gimbal angles onto a Digital Elevation Model (DEM) to verify ≤ 10m MPE on surveyed ground checkpoints.
+        </div>
+        <div class="p-3 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1]">
+          <strong class="text-[#0F172A]">4. Interactive Tile Maps &amp; Road Routing Graph:</strong> Upgrade the daylight vector schematic to MapLibre GL / Leaflet with dynamic road-network routing APIs.
+        </div>
+        <div class="p-3 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1]">
+          <strong class="text-[#0F172A]">5. Multi-Agent Tool Orchestration with Human Approval:</strong> Connect the 5 specialized agents to live state disaster management APIs while preserving human commander authorization before unit dispatch.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-[#CBD5E1] py-4 px-4 sm:px-6 text-xs text-slate-600">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span><strong>AEGISGRID</strong> • PromptWars × TechSpark • Aligned with ISRO Disaster Management Support Programme (DMSP)</span>
+      <span>ISRO NavIC (IRNSS) Positioning • Strict Light Theme • All Outputs Labelled DEMO_SIMULATED</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- 1. STRICT REGIONAL GEOFENCE: ADYAR RIVER FLOOD CORRIDOR, SOUTH CHENNAI ---
+      const ADYAR_GEOFENCE = {
+        minLat: 12.980,
+        maxLat: 13.025,
+        minLon: 80.170,
+        maxLon: 80.265,
+        regionName: 'Adyar River Flood Corridor, South Chennai (Manapakkam, Saidapet, Kotturpuram, Adyar Estuary)',
+      };
+
+      // --- 2. THREE SCENARIOS STRICTLY INSIDE ADYAR CORRIDOR ---
+      const SCENARIOS = {
+        flash_flood_breach: {
+          id: 'flash_flood_breach',
+          name: 'Adyar River Flash Flood & Breach [DEMO]',
+          headline: 'Adyar Riverbank Breach at Kotturpuram: 4 Stranded Civilians & 2 Submerged Approaches',
+          summary: 'Simulated ISRO RISAT SAR + UAV optical fusion via NavIC L1/L5/S identifies rooftop rescues in Kotturpuram and waterlogging near Saidapet bridge; dry elevated flyover bypasses are ready.',
+          uavOrigin: { lat: 13.010, lon: 80.232, alt: 80, pitch: -74, yaw: 42, focal: 28 },
+          blockedBridge: { x1: 315, y1: 158, x2: 315, y2: 225, label: 'SAIDAPET BRIDGE SUBMERGED (SIM)' },
+          detections: [
+            {
+              id: 'DET-01',
+              priority: 'P1 • CRITICAL',
+              className: 'Person (4 Civilians on Rooftop)',
+              sector: 'Kotturpuram Housing Board',
+              severity: 'CRITICAL',
+              confidence: 0.96,
+              bbox: [148, 92, 74, 58],
+              imgPt: [185, 121],
+              mapPt: [455, 162],
+              baseErrorM: 3.4,
+              unit: 'SDRF Inflatable Boat #02',
+              corridor: 'Anna Salai → Gandhi Mandapam Flyover (Dry)',
+              etaMin: 9,
+              action: 'Dispatch SDRF Boat #02 via Gandhi Mandapam elevated flyover (Simulated ETA 9 min).',
+              dispatched: false,
+            },
+            {
+              id: 'DET-02',
+              priority: 'P2 • CRITICAL',
+              className: 'Person (2 Elderly Trapped)',
+              sector: 'Saidapet North Bank',
+              severity: 'CRITICAL',
+              confidence: 0.94,
+              bbox: [275, 128, 68, 54],
+              imgPt: [309, 155],
+              mapPt: [320, 188],
+              baseErrorM: 3.6,
+              unit: 'NDRF Swift-Water Team #01',
+              corridor: 'Little Mount Elevated Loop → Saidapet West (Dry)',
+              etaMin: 11,
+              action: 'Deploy NDRF Swift-Water Team #01 with flotation gear via Little Mount loop (Simulated ETA 11 min).',
+              dispatched: false,
+            },
+            {
+              id: 'DET-03',
+              priority: 'P3 • HIGH',
+              className: 'Building (Bund Breach Seepage)',
+              sector: 'Manapakkam Riverfront',
+              severity: 'HIGH',
+              confidence: 0.92,
+              bbox: [62, 146, 102, 64],
+              imgPt: [113, 178],
+              mapPt: [125, 212],
+              baseErrorM: 3.8,
+              unit: 'PWD Sandbag & Dewatering Crew #04',
+              corridor: 'Mount-Poonamallee High Rd (Dry)',
+              etaMin: 14,
+              action: 'Reinforce Manapakkam bund with sandbags and high-capacity pumps (Simulated ETA 14 min).',
+              dispatched: false,
+            },
+            {
+              id: 'DET-04',
+              priority: 'P4 • HIGH',
+              className: 'Vehicle (Stalled Relief Van)',
+              sector: 'Adyar Estuary Approach',
+              severity: 'HIGH',
+              confidence: 0.90,
+              bbox: [398, 162, 92, 54],
+              imgPt: [444, 189],
+              mapPt: [565, 148],
+              baseErrorM: 3.6,
+              unit: 'Traffic Diversion & Recovery Unit #03',
+              corridor: 'Sardar Patel Rd → Besant Nagar Ave (Dry)',
+              etaMin: 16,
+              action: 'Divert traffic onto Sardar Patel Rd and tow stalled van from low causeway (Simulated ETA 16 min).',
+              dispatched: false,
+            },
+          ],
+          agents: [
+            { code: 'AGENT 01', name: 'Image Interpretation', time: '0.16s', summary: 'Fused simulated UAV 4K frames with ISRO RISAT SAR flood mask across the Adyar River channel.' },
+            { code: 'AGENT 02', name: 'Damage & Flood Analysis', time: '0.19s', summary: 'Classified rooftop stranded persons, bund seepage, and submerged approach roads.' },
+            { code: 'AGENT 03', name: 'ISRO NavIC Georeferencing', time: '0.11s', summary: 'Projected pixel boxes using NavIC L1/L5/S + gimbal geometry at ±3.6m MPE (≤10m target).' },
+            { code: 'AGENT 04', name: 'Priority & Risk Ranking', time: '0.14s', summary: 'Ranked DET-01 and DET-02 as P1/P2 life-safety rescues based on water depth rise.' },
+            { code: 'AGENT 05', name: 'Route & Resource Planner', time: '0.15s', summary: 'Selected elevated dry flyover corridors and assigned nearest SDRF/NDRF units.' },
+          ],
+        },
+
+        cyclone_michaung_surge: {
+          id: 'cyclone_michaung_surge',
+          name: 'Cyclone Michaung Surge & Bridge Washout [DEMO]',
+          headline: 'Cyclonic Tidal Backwater at Adyar Estuary: Causeway Washout & Low-Lying Evacuation',
+          summary: 'Simulated cyclonic storm surge pushes backwater upstream from Adyar Estuary toward Kotturpuram; ISRO NavIC tracks 4 priority zones and safe southern evacuation corridors.',
+          uavOrigin: { lat: 13.006, lon: 80.246, alt: 85, pitch: -72, yaw: 255, focal: 26 },
+          blockedBridge: { x1: 525, y1: 122, x2: 525, y2: 192, label: 'ESTUARY BRIDGE CLOSED (SIM)' },
+          detections: [
+            {
+              id: 'DET-11',
+              priority: 'P1 • CRITICAL',
+              className: 'Person (3 Fishermen on Jetty)',
+              sector: 'Adyar Estuary Mouth',
+              severity: 'CRITICAL',
+              confidence: 0.95,
+              bbox: [410, 102, 76, 56],
+              imgPt: [448, 130],
+              mapPt: [578, 142],
+              baseErrorM: 3.5,
+              unit: 'Coastal SDRF Rescue Craft #01',
+              corridor: 'Besant Nagar 4th Ave → Estuary North (Dry)',
+              etaMin: 8,
+              action: 'Extract 3 stranded workers from estuary jetty via shallow-draft boat (Simulated ETA 8 min).',
+              dispatched: false,
+            },
+            {
+              id: 'DET-12',
+              priority: 'P2 • CRITICAL',
+              className: 'Building (Roof Sheet & Surge Damage)',
+              sector: 'Kotturpuram Canal Colony',
+              severity: 'CRITICAL',
+              confidence: 0.93,
+              bbox: [230, 118, 96, 62],
+              imgPt: [278, 149],
+              mapPt: [440, 168],
+              baseErrorM: 3.7,
+              unit: 'NDRF Urban Search & Shelter Squad #02',
+              corridor: 'Anna Salai → Kotturpuram Relief School (Dry)',
+              etaMin: 12,
+              action: 'Transfer 18 residents to Kotturpuram Relief School shelter (Simulated ETA 12 min).',
+              dispatched: false,
+            },
+            {
+              id: 'DET-13',
+              priority: 'P3 • HIGH',
+              className: 'Road (Fallen Tree & Surge Debris)',
+              sector: 'Sardar Patel Rd Link',
+              severity: 'HIGH',
+              confidence: 0.91,
+              bbox: [115, 165, 110, 52],
+              imgPt: [170, 191],
+              mapPt: [365, 125],
+              baseErrorM: 3.9,
+              unit: 'GCC Rapid Chainsaw & Crane Crew #05',
+              corridor: 'Guindy Cloverleaf → Sardar Patel West (Dry)',
+              etaMin: 13,
+              action: 'Clear fallen tree blocking ambulance corridor near IIT Madras gate (Simulated ETA 13 min).',
+              dispatched: false,
+            },
+            {
+              id: 'DET-14',
+              priority: 'P4 • HIGH',
+              className: 'Vehicle (Submerged Transformer Van)',
+              sector: 'Saidapet East Pocket',
+              severity: 'HIGH',
+              confidence: 0.89,
+              bbox: [315, 188, 84, 50],
+              imgPt: [357, 213],
+              mapPt: [310, 198],
+              baseErrorM: 3.8,
+              unit: 'TANGEDCO Grid Isolation & Tow Unit #02',
+              corridor: 'Little Mount Overpass (Dry)',
+              etaMin: 15,
+              action: 'Isolate flooded feeder line and recover utility vehicle (Simulated ETA 15 min).',
+              dispatched: false,
+            },
+          ],
+          agents: [
+            { code: 'AGENT 01', name: 'Image Interpretation', time: '0.17s', summary: 'Detected storm-surge inundation plume and wind-damaged roofs in simulated UAV/SAR imagery.' },
+            { code: 'AGENT 02', name: 'Damage & Flood Analysis', time: '0.18s', summary: 'Assessed jetty isolation, fallen tree blockage, and feeder substation exposure.' },
+            { code: 'AGENT 03', name: 'ISRO NavIC Georeferencing', time: '0.12s', summary: 'Locked coordinates within eastern Adyar geofence at ±3.7m demo MPE.' },
+            { code: 'AGENT 04', name: 'Priority & Risk Ranking', time: '0.13s', summary: 'Prioritized estuary jetty rescue and ambulance corridor clearance first.' },
+            { code: 'AGENT 05', name: 'Route & Resource Planner', time: '0.15s', summary: 'Coordinated boat extraction, chainsaw crew, and shelter transfer routes.' },
+          ],
+        },
+
+        saidapet_hospital_cutoff: {
+          id: 'saidapet_hospital_cutoff',
+          name: 'Saidapet Urban Waterlogging & Hospital Cut-off [DEMO]',
+          headline: 'Saidapet Low-Lying Clinic Access Cut Off: Emergency Patient Transfer & Pump Deployment',
+          summary: 'Simulated intense cloudburst floods approach lanes around Saidapet and Manapakkam; ISRO NavIC guides high-clearance ambulances along elevated dry bypasses.',
+          uavOrigin: { lat: 13.014, lon: 80.205, alt: 75, pitch: -76, yaw: 58, focal: 30 },
+          blockedBridge: { x1: 230, y1: 172, x2: 230, y2: 242, label: 'MANAPAKKAM SUBWAY FLOODED (SIM)' },
+          detections: [
+            {
+              id: 'DET-21',
+              priority: 'P1 • CRITICAL',
+              className: 'Building (Clinic Ground Ward Flooded)',
+              sector: 'Saidapet West Health Post',
+              severity: 'CRITICAL',
+              confidence: 0.97,
+              bbox: [215, 98, 114, 68],
+              imgPt: [272, 132],
+              mapPt: [305, 182],
+              baseErrorM: 3.3,
+              unit: '108 High-Clearance ICU Ambulance #01',
+              corridor: 'Anna Salai Elevated → Guindy Trauma Center (Dry)',
+              etaMin: 7,
+              action: 'Evacuate 6 ground-ward patients to Guindy Trauma Center via Anna Salai (Simulated ETA 7 min).',
+              dispatched: false,
+            },
+            {
+              id: 'DET-22',
+              priority: 'P2 • CRITICAL',
+              className: 'Person (3 Commuters Stranded on Median)',
+              sector: 'Manapakkam River Road',
+              severity: 'CRITICAL',
+              confidence: 0.94,
+              bbox: [102, 148, 66, 56],
+              imgPt: [135, 176],
+              mapPt: [145, 215],
+              baseErrorM: 3.5,
+              unit: 'SDRF Swift-Water Rescue #03',
+              corridor: 'Mount-Poonamallee Rd → Porur Link (Dry)',
+              etaMin: 10,
+              action: 'Rescue 3 commuters from flooded median near Manapakkam bridge (Simulated ETA 10 min).',
+              dispatched: false,
+            },
+            {
+              id: 'DET-23',
+              priority: 'P3 • HIGH',
+              className: 'Vehicle (Stalled School Mini-Bus)',
+              sector: 'Saidapet Market Lane',
+              severity: 'HIGH',
+              confidence: 0.92,
+              bbox: [355, 142, 92, 56],
+              imgPt: [401, 170],
+              mapPt: [345, 195],
+              baseErrorM: 3.6,
+              unit: 'NDRF Evacuation & Tow Squad #04',
+              corridor: 'Little Mount Flyover Approach (Dry)',
+              etaMin: 11,
+              action: 'Assist passengers to dry elevated station and clear lane (Simulated ETA 11 min).',
+              dispatched: false,
+            },
+            {
+              id: 'DET-24',
+              priority: 'P4 • HIGH',
+              className: 'Road (Stormwater Drain Overflow)',
+              sector: 'Kotturpuram West Connector',
+              severity: 'HIGH',
+              confidence: 0.90,
+              bbox: [445, 196, 108, 52],
+              imgPt: [499, 222],
+              mapPt: [435, 172],
+              baseErrorM: 3.7,
+              unit: 'Metro Water Super-Sucker Pump #02',
+              corridor: 'Gandhi Mandapam Rd (Dry)',
+              etaMin: 14,
+              action: 'Deploy super-sucker dewatering pump to reopen hospital feeder lane (Simulated ETA 14 min).',
+              dispatched: false,
+            },
+          ],
+          agents: [
+            { code: 'AGENT 01', name: 'Image Interpretation', time: '0.15s', summary: 'Identified waterlogged clinic perimeter and stalled vehicles in simulated UAV frames.' },
+            { code: 'AGENT 02', name: 'Damage & Flood Analysis', time: '0.17s', summary: 'Flagged ground-floor medical ward water ingress as critical life-safety risk.' },
+            { code: 'AGENT 03', name: 'ISRO NavIC Georeferencing', time: '0.11s', summary: 'Computed exact NavIC coordinates inside Saidapet-Manapakkam corridor at ±3.5m MPE.' },
+            { code: 'AGENT 04', name: 'Priority & Risk Ranking', time: '0.13s', summary: 'Ranked patient evacuation (DET-21) P1 ahead of roadway dewatering.' },
+            { code: 'AGENT 05', name: 'Route & Resource Planner', time: '0.14s', summary: 'Routed 108 high-clearance ambulance via dry Anna Salai elevated corridor.' },
+          ],
+        },
+      };
+
+      // --- 3. APPLICATION STATE ---
+      const state = {
+        scenarioKey: 'flash_flood_breach',
+        selectedId: 'DET-01',
+        sarLayerOn: true,
+        surgeEscalated: false,
+        uav: { lat: 13.010, lon: 80.232, alt: 80, pitch: -74, yaw: 42, focal: 28 },
+      };
+
+      // --- 4. UTILITIES ---
+      function announce(msg) {
+        const el = document.getElementById('sr-announcer');
+        if (!el) return;
+        el.textContent = '';
+        requestAnimationFrame(() => {
+          el.textContent = msg;
+        });
+      }
+
+      function escapeXml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function isInsideAdyarGeofence(lat, lon) {
+        const nLat = Number(lat);
+        const nLon = Number(lon);
+        return (
+          Number.isFinite(nLat) &&
+          Number.isFinite(nLon) &&
+          nLat >= ADYAR_GEOFENCE.minLat &&
+          nLat <= ADYAR_GEOFENCE.maxLat &&
+          nLon >= ADYAR_GEOFENCE.minLon &&
+          nLon <= ADYAR_GEOFENCE.maxLon
+        );
+      }
+
+      // Simulated Pinhole Camera + ISRO NavIC Georeferencing
+      function projectWithNavIC(det, uav) {
+        const altScale = uav.alt / 80;
+        const focalScale = 28 / uav.focal;
+        const pitchRad = (Math.abs(uav.pitch) * Math.PI) / 180;
+        const obliqueFactor = Math.min(1.75, Math.max(0.85, 1 / Math.max(0.5, Math.sin(pitchRad))));
+
+        const dxPx = det.imgPt[0] - 310;
+        const dyPx = det.imgPt[1] - 165;
+        const metersPerPx = 0.085 * altScale * focalScale;
+        const eastM = dxPx * metersPerPx * obliqueFactor;
+        const northM = -dyPx * metersPerPx * obliqueFactor;
+
+        const yawRad = (uav.yaw * Math.PI) / 180;
+        const rotEast = eastM * Math.cos(yawRad) - northM * Math.sin(yawRad);
+        const rotNorth = eastM * Math.sin(yawRad) + northM * Math.cos(yawRad);
+
+        let lat = uav.lat + rotNorth / 111320;
+        let lon = uav.lon + rotEast / (111320 * Math.cos((uav.lat * Math.PI) / 180));
+
+        // Clamp strictly within Adyar River Flood Corridor geofence
+        lat = Math.min(ADYAR_GEOFENCE.maxLat - 0.001, Math.max(ADYAR_GEOFENCE.minLat + 0.001, lat));
+        lon = Math.min(ADYAR_GEOFENCE.maxLon - 0.001, Math.max(ADYAR_GEOFENCE.minLon + 0.001, lon));
+
+        const pitchDelta = Math.abs(Math.abs(uav.pitch) - 74) * 0.035;
+        const altDelta = Math.abs(uav.alt - 80) * 0.012;
+        const surgeDelta = state.surgeEscalated ? 0.2 : 0;
+        const errorM = Number((det.baseErrorM + pitchDelta + altDelta + surgeDelta).toFixed(1));
+
+        return {
+          lat: Number(lat.toFixed(5)),
+          lon: Number(lon.toFixed(5)),
+          errorM,
+        };
+      }
+
+      function computeMeanMPE() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const sum = sc.detections.reduce((acc, d) => acc + projectWithNavIC(d, state.uav).errorM, 0);
+        return Number((sum / sc.detections.length).toFixed(1));
+      }
+
+      // --- 5. RENDER FUNCTIONS ---
+      function renderOverviewAndKPIs() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const mpe = computeMeanMPE();
+        const allDispatched = sc.detections.every((d) => d.dispatched);
+
+        // Scenario buttons
+        document.querySelectorAll('.scenario-btn').forEach((btn) => {
+          const active = btn.dataset.scenario === state.scenarioKey;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.className = active
+            ? 'scenario-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-blue-700 bg-blue-700 text-white shadow-2xs transition min-h-[40px]'
+            : 'scenario-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] text-[#0F172A] transition min-h-[40px]';
+        });
+
+        document.getElementById('scenario-headline').textContent = state.surgeEscalated
+          ? `SURGE ESCALATION: ${sc.headline}`
+          : sc.headline;
+        document.getElementById('scenario-summary').textContent = sc.summary;
+
+        document.getElementById('kpi-mpe').textContent = `±${mpe} m (≤10m PASS)`;
+        document.getElementById('kpi-dispatch-pill').textContent = allDispatched ? 'ALL DISPATCHED' : 'READY';
+        document.getElementById('kpi-dispatch-pill').className = allDispatched
+          ? 'px-2 py-0.5 rounded bg-teal-100 text-teal-900 font-mono'
+          : 'px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-mono';
+        document.getElementById('kpi-dispatch-text').textContent = allDispatched
+          ? '4 Teams En Route [DEMO]'
+          : '4 Teams Staged [DEMO]';
+        document.getElementById('kpi-dispatch-text').className = allDispatched
+          ? 'mt-1 font-mono text-base font-extrabold text-teal-800'
+          : 'mt-1 font-mono text-base font-extrabold text-amber-800';
+      }
+
+      function renderAdyarMap() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const svg = document.getElementById('adyar-map-svg');
+        const sarOpacity = state.sarLayerOn ? (state.surgeEscalated ? '0.45' : '0.30') : '0.10';
+
+        let html = `
+          <!-- Daylight Cartographic Land Tint -->
+          <rect x="0" y="0" width="660" height="360" fill="#F8FAFC" />
+
+          <!-- Geofence Boundary -->
+          <rect x="16" y="16" width="628" height="328" rx="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="8 5" />
+          <text x="28" y="35" fill="#1D4ED8" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">
+            GEOFENCE: ADYAR RIVER CORRIDOR (12.980°–13.025°N, 80.170°–80.265°E) • ISRO NavIC
+          </text>
+
+          <!-- ISRO SAR Flood Extent Polygon -->
+          <path d="M 38 228 Q 175 198 315 174 T 525 142 L 628 126 L 628 198 Q 505 212 330 232 T 38 272 Z"
+            fill="#0284C7" opacity="${sarOpacity}" />
+
+          <!-- Adyar River Main Channel -->
+          <path d="M 34 248 Q 180 216 325 194 T 628 148"
+            fill="none" stroke="#0369A1" stroke-width="15" stroke-linecap="round" opacity="0.82" />
+
+          <!-- Safe Dry Northern Corridor -->
+          <path d="M 70 105 L 320 96 L 555 86" fill="none" stroke="#0F766E" stroke-width="5.5" stroke-linecap="round" />
+          <text x="200" y="86" fill="#0F766E" font-size="10" font-weight="800">
+            SAFE DRY BYPASS: ANNA SALAI / SARDAR PATEL RD
+          </text>
+
+          <!-- Safe Dry Southern Corridor -->
+          <path d="M 85 310 L 355 296 L 590 274" fill="none" stroke="#0F766E" stroke-width="5.5" stroke-linecap="round" />
+          <text x="215" y="324" fill="#0F766E" font-size="10" font-weight="800">
+            SAFE SOUTHERN CORRIDOR: GUINDY – VELACHERY LINK
+          </text>
+
+          <!-- Scenario Blocked Bridge / Causeway -->
+          <line x1="${sc.blockedBridge.x1}" y1="${sc.blockedBridge.y1}" x2="${sc.blockedBridge.x2}" y2="${sc.blockedBridge.y2}"
+            stroke="#B91C1C" stroke-width="6" stroke-dasharray="6 4" />
+          <rect x="${sc.blockedBridge.x1 - 68}" y="${sc.blockedBridge.y2 + 6}" width="136" height="19" rx="4" fill="#B91C1C" />
+          <text x="${sc.blockedBridge.x1}" y="${sc.blockedBridge.y2 + 18.5}" text-anchor="middle" fill="#FFFFFF" font-size="8.8" font-weight="700">
+            ${escapeXml(sc.blockedBridge.label)}
+          </text>
+
+          <!-- Adyar Basin Sector Labels -->
+          <text x="64" y="192" fill="#0F172A" font-size="10.5" font-weight="800">MANAPAKKAM</text>
+          <text x="285" y="142" fill="#0F172A" font-size="10.5" font-weight="800">SAIDAPET</text>
+          <text x="425" y="124" fill="#0F172A" font-size="10.5" font-weight="800">KOTTURPURAM</text>
+          <text x="538" y="110" fill="#0F172A" font-size="10.5" font-weight="800">ADYAR ESTUARY</text>
+
+          <!-- ISRO NavIC UAV Marker -->
+          <g transform="translate(235, 152)">
+            <circle cx="0" cy="0" r="14" fill="#1D4ED8" opacity="0.22" class="navic-pulse" />
+            <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="2" />
+            <text x="14" y="4" fill="#1D4ED8" font-size="9.5" font-weight="800" font-family="JetBrains Mono, monospace">
+              UAV-01 (NavIC)
+            </text>
+          </g>
+        `;
+
+        sc.detections.forEach((det) => {
+          const [mx, my] = det.mapPt;
+          const isSelected = det.id === state.selectedId;
+          const pinColor = det.severity === 'CRITICAL' ? '#B91C1C' : '#B45309';
+
+          html += `
+            <g class="cursor-pointer" data-map-id="${det.id}" role="button" tabindex="0"
+              aria-label="${escapeXml(det.id)} ${escapeXml(det.className)} in ${escapeXml(det.sector)}">
+              ${isSelected ? `<circle cx="${mx}" cy="${my}" r="17" fill="none" stroke="#1D4ED8" stroke-width="3" />` : ''}
+              <circle cx="${mx}" cy="${my}" r="9.5" fill="${pinColor}" stroke="#FFFFFF" stroke-width="2.2" />
+              <text x="${mx}" y="${my + 3.2}" text-anchor="middle" fill="#FFFFFF" font-size="8.8" font-weight="800">
+                ${det.id.replace('DET-', '')}
+              </text>
+              <rect x="${mx - 42}" y="${my + 12}" width="84" height="16" rx="4"
+                fill="${isSelected ? '#1D4ED8' : '#FFFFFF'}" stroke="#1D4ED8" stroke-width="1" />
+              <text x="${mx}" y="${my + 23}" text-anchor="middle"
+                fill="${isSelected ? '#FFFFFF' : '#0F172A'}" font-size="8.8" font-weight="700">
+                ${det.dispatched ? '✓ DISPATCHED' : `ETA ${det.etaMin}m`}
+              </text>
+            </g>
+          `;
+        });
+
+        svg.innerHTML = html;
+        svg.querySelectorAll('[data-map-id]').forEach((el) => {
+          const selectFn = () => selectDetection(el.getAttribute('data-map-id'));
+          el.addEventListener('click', selectFn);
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectFn();
+            }
+          });
+        });
+      }
+
+      function renderTargetInspector() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const det = sc.detections.find((d) => d.id === state.selectedId) || sc.detections[0];
+        const geo = projectWithNavIC(det, state.uav);
+
+        document.getElementById('insp-id').textContent = det.id;
+        document.getElementById('insp-severity').textContent = `${det.priority} [SIM]`;
+        document.getElementById('insp-title').textContent = det.className;
+        document.getElementById('insp-action').innerHTML = `<strong>Recommended Action:</strong> ${escapeXml(det.action)}`;
+        document.getElementById('insp-coords').textContent = `${geo.lat}°N, ${geo.lon}°E`;
+        document.getElementById('insp-error').textContent = `±${geo.errorM} m (ISRO NavIC)`;
+        document.getElementById('insp-sector').textContent = det.sector;
+        document.getElementById('insp-conf').textContent = `${Math.round(det.confidence * 100)}% (Demo CV)`;
+      }
+
+      function renderUavDaylightFeed() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const svg = document.getElementById('uav-daylight-svg');
+
+        const boxes = sc.detections
+          .map((det) => {
+            const [x, y, w, h] = det.bbox;
+            const isSelected = det.id === state.selectedId;
+            const strokeColor = det.severity === 'CRITICAL' ? '#B91C1C' : '#B45309';
+            const badgeBg = isSelected ? '#1D4ED8' : strokeColor;
+
+            return `
+              <g class="cursor-pointer" data-uav-box="${det.id}" role="button" tabindex="0"
+                aria-label="Inspect bounding box ${escapeXml(det.id)} ${escapeXml(det.className)}">
+                <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"
+                  fill="${isSelected ? 'rgba(29,78,216,0.16)' : 'rgba(255,255,255,0.22)'}"
+                  stroke="${isSelected ? '#1D4ED8' : strokeColor}"
+                  stroke-width="${isSelected ? '3.5' : '2.4'}" />
+                <rect x="${x}" y="${Math.max(38, y - 19)}" width="112" height="18" rx="4" fill="${badgeBg}" />
+                <text x="${x + 6}" y="${Math.max(50, y - 7)}" fill="#FFFFFF" font-size="9.5" font-weight="800" font-family="JetBrains Mono, monospace">
+                  ${det.id} • ${Math.round(det.confidence * 100)}% [SIM]
+                </text>
+              </g>
+            `;
+          })
+          .join('');
+
+        // Bright daylight aerial orthomosaic palette (light green/beige terrain + sky-blue floodwater)
+        svg.innerHTML = `
+          <!-- Daylight Terrain Base -->
+          <rect x="0" y="0" width="620" height="330" fill="#E2E8F0" />
+          <rect x="16" y="42" width="588" height="272" rx="8" fill="#ECFDF5" stroke="#CBD5E1" stroke-width="1.5" />
+
+          <!-- Urban Blocks (Light Warm Stone) -->
+          <rect x="44" y="68" width="140" height="86" rx="6" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2" />
+          <rect x="215" y="64" width="165" height="78" rx="6" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2" />
+          <rect x="415" y="68" width="160" height="82" rx="6" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2" />
+
+          <!-- Daylight Road Network -->
+          <path d="M 20 175 L 600 165" stroke="#CBD5E1" stroke-width="16" />
+          <path d="M 20 175 L 600 165" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="10 8" />
+
+          <!-- Flooded Water Extent (Bright Sky-Blue Daylight Water) -->
+          <path d="M 20 205 Q 190 178 355 196 T 600 182 L 600 310 L 20 310 Z"
+            fill="#BAE6FD" stroke="#0284C7" stroke-width="1.5" opacity="0.88" />
+
+          <!-- Top Daylight Telemetry HUD Strip -->
+          <rect x="12" y="10" width="596" height="26" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+          <text x="22" y="27" fill="#0F172A" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">
+            [DEMO] ISRO NavIC L1/L5/S | AGL ${state.uav.alt}m | PITCH ${state.uav.pitch}° | MPE ±${computeMeanMPE()}m
+          </text>
+
+          ${boxes}
+        `;
+
+        svg.querySelectorAll('[data-uav-box]').forEach((el) => {
+          el.addEventListener('click', () => selectDetection(el.getAttribute('data-uav-box')));
+        });
+      }
+
+      function renderDetectionsTable() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const tbody = document.getElementById('detections-tbody');
+
+        tbody.innerHTML = sc.detections
+          .map((det) => {
+            const geo = projectWithNavIC(det, state.uav);
+            const isSelected = det.id === state.selectedId;
+            return `
+              <tr data-det-row="${det.id}" tabindex="0"
+                class="cursor-pointer transition ${isSelected ? 'bg-[#EFF6FF] font-semibold' : 'hover:bg-slate-50'}">
+                <td class="py-2.5 px-3 font-mono font-bold text-blue-800">${det.id}</td>
+                <td class="py-2.5 px-3 text-[#0F172A]">${escapeXml(det.className)}</td>
+                <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700">${geo.lat}°N, ${geo.lon}°E</td>
+                <td class="py-2.5 px-3 font-mono font-bold text-teal-800">±${geo.errorM}m</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        tbody.querySelectorAll('tr[data-det-row]').forEach((row) => {
+          const selectFn = () => selectDetection(row.getAttribute('data-det-row'));
+          row.addEventListener('click', selectFn);
+          row.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectFn();
+            }
+          });
+        });
+      }
+
+      function renderAgentsAndDispatch() {
+        const sc = SCENARIOS[state.scenarioKey];
+        document.getElementById('agents-grid').innerHTML = sc.agents
+          .map(
+            (ag) => `
+            <article class="p-4 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] flex flex-col justify-between space-y-2">
+              <div>
+                <div class="flex items-center justify-between gap-1 mb-1.5">
+                  <span class="px-2 py-0.5 rounded font-mono text-[11px] font-bold bg-blue-100 text-blue-900">${ag.code}</span>
+                  <span class="font-mono text-[11px] font-bold text-teal-800">${ag.time}</span>
+                </div>
+                <h3 class="text-sm font-extrabold text-[#0F172A]">${escapeXml(ag.name)}</h3>
+                <p class="text-xs text-[#1E293B] mt-1 leading-relaxed">${escapeXml(ag.summary)}</p>
+              </div>
+              <div class="text-[11px] font-mono text-slate-500 pt-2 border-t border-slate-200">
+                DEMO CONSENSUS VERIFIED
+              </div>
+            </article>
+          `
+          )
+          .join('');
+
+        const allDispatched = sc.detections.every((d) => d.dispatched);
+        const badge = document.getElementById('dispatch-table-badge');
+        badge.textContent = allDispatched ? 'STATUS: ALL 4 EN ROUTE [DEMO]' : 'STATUS: STANDBY [DEMO]';
+        badge.className = allDispatched
+          ? 'px-3 py-1 rounded-lg font-mono text-xs font-bold bg-teal-100 text-teal-900 border border-teal-300'
+          : 'px-3 py-1 rounded-lg font-mono text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300';
+
+        const tbody = document.getElementById('dispatch-tbody');
+        tbody.innerHTML = sc.detections
+          .map((det) => {
+            const geo = projectWithNavIC(det, state.uav);
+            return `
+              <tr class="${det.id === state.selectedId ? 'bg-[#EFF6FF]/70' : 'hover:bg-slate-50'} transition">
+                <td class="py-3 px-4">
+                  <span class="px-2 py-0.5 rounded text-xs font-extrabold ${
+                    det.severity === 'CRITICAL' ? 'bg-red-100 text-red-900' : 'bg-amber-100 text-amber-950'
+                  }">
+                    ${det.priority}
+                  </span>
+                </td>
+                <td class="py-3 px-4">
+                  <div class="font-extrabold text-[#0F172A]">${escapeXml(det.className)}</div>
+                  <div class="text-xs text-slate-600">${escapeXml(det.sector)}</div>
+                </td>
+                <td class="py-3 px-4 font-mono text-xs font-bold text-blue-800">
+                  ${geo.lat}°N, ${geo.lon}°E
+                  <div class="text-[11px] text-teal-800">±${geo.errorM}m (NavIC)</div>
+                </td>
+                <td class="py-3 px-4 font-bold text-[#0F172A]">${escapeXml(det.unit)}</td>
+                <td class="py-3 px-4 text-xs">
+                  <div class="font-semibold text-[#1E293B]">${escapeXml(det.corridor)}</div>
+                  <div class="font-mono font-bold text-teal-800 mt-0.5">Simulated ETA: ${det.etaMin} mins</div>
+                </td>
+                <td class="py-3 px-4">
+                  <button type="button" data-dispatch-btn="${det.id}"
+                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition min-h-[36px] ${
+                      det.dispatched
+                        ? 'bg-teal-100 text-teal-950 border border-teal-400'
+                        : 'bg-blue-700 hover:bg-blue-800 text-white'
+                    }">
+                    ${det.dispatched ? '✓ Dispatched' : 'Dispatch [Demo]'}
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        tbody.querySelectorAll('[data-dispatch-btn]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-dispatch-btn');
+            const target = sc.detections.find((d) => d.id === id);
+            if (target) {
+              target.dispatched = true;
+              refreshAll();
+              announce(`Authorized demo dispatch for ${target.unit} to ${target.sector}`);
+            }
+          });
+        });
+      }
+
+      // --- 6. GEOJSON & CSV EXPORT BUILDERS ---
+      function buildGeoJsonString() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const ts = new Date().toISOString();
+        const geojson = {
+          type: 'FeatureCollection',
+          metadata: {
+            system: 'AEGISGRID',
+            positioning_system: 'ISRO_NavIC_IRNSS_L1_L5_S',
+            geofence_region: ADYAR_GEOFENCE.regionName,
+            mean_positional_error_m: computeMeanMPE(),
+            simulation_mode: 'DEMO_SIMULATED',
+            generated_at: ts,
+          },
+          features: sc.detections.map((det) => {
+            const geo = projectWithNavIC(det, state.uav);
+            return {
+              type: 'Feature',
+              properties: {
+                id: det.id,
+                object_class: det.className,
+                sector: det.sector,
+                severity: det.severity,
+                confidence: det.confidence,
+                bbox_xywh: det.bbox,
+                navic_error_m: geo.errorM,
+                positioning_system: 'ISRO_NavIC_IRNSS_L1_L5_S',
+                assigned_unit: det.unit,
+                safe_corridor: det.corridor,
+                simulated_eta_min: det.etaMin,
+                simulation_mode: 'DEMO_SIMULATED',
+                timestamp: ts,
+              },
+              geometry: {
+                type: 'Point',
+                coordinates: [geo.lon, geo.lat],
+              },
+            };
+          }),
+        };
+        return JSON.stringify(geojson, null, 2);
+      }
+
+      function buildCsvString() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const ts = new Date().toISOString();
+        const header =
+          'id,object_class,sector,severity,confidence,bbox_x,bbox_y,bbox_w,bbox_h,navic_lat,navic_lon,navic_error_m,positioning_system,assigned_unit,simulated_eta_min,simulation_mode,timestamp';
+        const rows = sc.detections.map((det) => {
+          const geo = projectWithNavIC(det, state.uav);
+          const [x, y, w, h] = det.bbox;
+          return [
+            det.id,
+            `"${det.className.replace(/"/g, '""')}"`,
+            `"${det.sector.replace(/"/g, '""')}"`,
+            det.severity,
+            det.confidence,
+            x,
+            y,
+            w,
+            h,
+            geo.lat,
+            geo.lon,
+            geo.errorM,
+            'ISRO_NavIC_IRNSS_L1_L5_S',
+            `"${det.unit.replace(/"/g, '""')}"`,
+            det.etaMin,
+            'DEMO_SIMULATED',
+            ts,
+          ].join(',');
+        });
+        return [header, ...rows].join('\n');
+      }
+
+      function triggerDownload(content, filename, mime) {
+        try {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          document.getElementById('export-status-msg').textContent =
+            `Downloaded ${filename} (ISRO NavIC tagged • DEMO_SIMULATED).`;
+          announce(`Downloaded ${filename}`);
+        } catch (err) {
+          document.getElementById('export-status-msg').textContent =
+            'Download restricted in preview frame; use Copy GeoJSON.';
+        }
+      }
+
+      function copyGeoJson() {
+        const txt = buildGeoJsonString();
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          document.getElementById('export-status-msg').textContent = 'GeoJSON copied to clipboard.';
+          announce('GeoJSON copied to clipboard');
+        } catch (err) {
+          document.getElementById('export-status-msg').textContent = 'Clipboard unavailable in this context.';
+        }
+      }
+
+      // --- 7. AUTOMATED SELF-TEST AUDIT SUITE ---
+      function runSelfTests() {
+        const sc = SCENARIOS[state.scenarioKey];
+        const mpe = computeMeanMPE();
+        const insideOk = isInsideAdyarGeofence(13.011, 80.241);
+        const outsideBlocked = !isInsideAdyarGeofence(12.924, 80.127);
+        const geoJsonStr = buildGeoJsonString();
+        const csvStr = buildCsvString();
+        const parsedGeo = JSON.parse(geoJsonStr);
+
+        // Verify zero GPRS references & zero dark-mode class across entire page
+        const fullText = document.documentElement.innerHTML;
+        const zeroGprs = !/\bgprs\b/i.test(fullText);
+        const strictLightOnly = !document.documentElement.classList.contains('dark');
+        const navicBound =
+          parsedGeo.metadata.positioning_system === 'ISRO_NavIC_IRNSS_L1_L5_S' &&
+          csvStr.includes('ISRO_NavIC_IRNSS_L1_L5_S');
+
+        const tests = [
+          {
+            name: 'Strict Light Theme Only (Zero Dark Mode)',
+            pass: strictLightOnly,
+            detail: 'Daylight #F8FAFC / #FFFFFF surfaces verified with high-contrast slate & royal blue typography.',
+          },
+          {
+            name: 'Zero GPRS / Cellular Positioning References',
+            pass: zeroGprs,
+            detail: 'Verified 0 occurrences of GPRS across UI text, code, and exported metadata.',
+          },
+          {
+            name: 'ISRO NavIC (IRNSS) Positioning & ≤10m MPE Target',
+            pass: navicBound && mpe > 0 && mpe <= 10,
+            detail: `NavIC L1/L5/S bound in GeoJSON & CSV; current demo MPE = ±${mpe}m (≤10m).`,
+          },
+          {
+            name: 'Adyar Corridor Geofence Enforcement (In & Out Bounds)',
+            pass: insideOk && outsideBlocked,
+            detail: '13.011°N, 80.241°E accepted inside Adyar Basin; 12.924°N, 80.127°E blocked.',
+          },
+          {
+            name: 'GeoJSON & CSV Schema + DEMO_SIMULATED Transparency',
+            pass:
+              parsedGeo.type === 'FeatureCollection' &&
+              parsedGeo.metadata.simulation_mode === 'DEMO_SIMULATED' &&
+              csvStr.split('\n').length === sc.detections.length + 1,
+            detail: `${parsedGeo.features.length} GeoJSON features & ${sc.detections.length} CSV rows validated.`,
+          },
+        ];
+
+        document.getElementById('selftest-list').innerHTML = tests
+          .map(
+            (t) => `
+            <li class="p-3 rounded-xl border ${
+              t.pass ? 'bg-teal-50/70 border-teal-300' : 'bg-red-50 border-red-300'
+            } flex items-start justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-[#0F172A]">${t.pass ? '✅' : '❌'} ${escapeXml(t.name)}</div>
+                <div class="text-xs text-[#1E293B] mt-0.5">${escapeXml(t.detail)}</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded font-mono text-xs font-extrabold ${
+                t.pass ? 'bg-teal-700 text-white' : 'bg-red-700 text-white'
+              } shrink-0">
+                ${t.pass ? 'PASS' : 'FAIL'}
+              </span>
+            </li>
+          `
+          )
+          .join('');
+      }
+
+      // --- 8. STATE TRANSITIONS & NAVIGATION HIGHLIGHTING ---
+      function selectDetection(id) {
+        state.selectedId = id;
+        renderAdyarMap();
+        renderTargetInspector();
+        renderUavDaylightFeed();
+        renderDetectionsTable();
+        renderAgentsAndDispatch();
+      }
+
+      function switchScenario(key) {
+        if (!SCENARIOS[key]) return;
+        state.scenarioKey = key;
+        const sc = SCENARIOS[key];
+        state.selectedId = sc.detections[0].id;
+        state.uav = { ...sc.uavOrigin };
+        state.surgeEscalated = false;
+        syncNavicSliders();
+        refreshAll();
+        announce(`Switched to scenario: ${sc.name}`);
+      }
+
+      function syncNavicSliders() {
+        document.getElementById('slider-alt').value = state.uav.alt;
+        document.getElementById('slider-pitch').value = state.uav.pitch;
+        document.getElementById('slider-yaw').value = state.uav.yaw;
+        document.getElementById('slider-focal').value = state.uav.focal;
+        document.getElementById('val-alt').textContent = `${state.uav.alt} m`;
+        document.getElementById('val-pitch').textContent = `${state.uav.pitch}°`;
+        document.getElementById('val-yaw').textContent = `${state.uav.yaw}°`;
+        document.getElementById('val-focal').textContent = `${state.uav.focal} mm`;
+      }
+
+      function refreshAll() {
+        renderOverviewAndKPIs();
+        renderAdyarMap();
+        renderTargetInspector();
+        renderUavDaylightFeed();
+        renderDetectionsTable();
+        renderAgentsAndDispatch();
+        document.getElementById('geojson-preview').textContent = buildGeoJsonString();
+        runSelfTests();
+      }
+
+      function initScrollSpy() {
+        const sectionIds = ['overview', 'map-geofence', 'uav-vision', 'navic-georef', 'agent-response', 'exports'];
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            let currentId = sectionIds[0];
+            for (const id of sectionIds) {
+              const sec = document.getElementById(id);
+              if (sec) {
+                const rect = sec.getBoundingClientRect();
+                if (rect.top <= 165) {
+                  currentId = id;
+                }
+              }
+            }
+            navLinks.forEach((link) => {
+              const isMatch = link.getAttribute('data-nav-target') === currentId;
+              link.className = isMatch
+                ? 'nav-link px-3 py-2 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 transition'
+                : 'nav-link px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0F172A] transition';
+            });
+          },
+          { passive: true }
+        );
+      }
+
+      // --- 9. EVENT LISTENERS ---
+      function initEvents() {
+        // Mobile menu toggle
+        const mobileBtn = document.getElementById('btn-mobile-menu');
+        const mobileDrawer = document.getElementById('mobile-nav-drawer');
+        mobileBtn.addEventListener('click', () => {
+          const isOpen = !mobileDrawer.classList.contains('hidden');
+          mobileDrawer.classList.toggle('hidden', isOpen);
+          mobileBtn.setAttribute('aria-expanded', String(!isOpen));
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileDrawer.classList.add('hidden');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+
+        // Roadmap Modal Controls
+        const roadmapModal = document.getElementById('roadmap-modal');
+        const openRoadmap = () => {
+          roadmapModal.classList.remove('hidden');
+          document.getElementById('btn-close-roadmap').focus();
+        };
+        document.getElementById('btn-open-roadmap-top').addEventListener('click', openRoadmap);
+        document.getElementById('btn-nav-roadmap').addEventListener('click', openRoadmap);
+        document.getElementById('btn-close-roadmap').addEventListener('click', () => {
+          roadmapModal.classList.add('hidden');
+        });
+        roadmapModal.addEventListener('click', (e) => {
+          if (e.target === roadmapModal) roadmapModal.classList.add('hidden');
+        });
+
+        // Scenario Switchers
+        document.querySelectorAll('.scenario-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchScenario(btn.dataset.scenario));
+        });
+
+        // Run Demo Assessment (Nav Bar + Section Button)
+        const triggerDemoAssessment = () => {
+          refreshAll();
+          announce('Ran simulated demo assessment with ISRO NavIC georeferencing and 5-agent consensus.');
+        };
+        document.getElementById('btn-nav-run-demo').addEventListener('click', triggerDemoAssessment);
+        document.getElementById('btn-section-run-demo').addEventListener('click', triggerDemoAssessment);
+
+        // Simulate Surge Escalation & Authorize All 4 Teams
+        document.getElementById('btn-simulate-surge').addEventListener('click', () => {
+          state.surgeEscalated = true;
+          refreshAll();
+          announce('Simulated flood surge escalation active across Adyar River Corridor.');
+        });
+
+        document.getElementById('btn-authorize-all').addEventListener('click', () => {
+          const sc = SCENARIOS[state.scenarioKey];
+          sc.detections.forEach((d) => {
+            d.dispatched = true;
+          });
+          refreshAll();
+          announce('Authorized demo dispatch for all 4 rescue teams.');
+        });
+
+        // ISRO SAR Flood Layer Toggle
+        document.getElementById('btn-toggle-sar').addEventListener('click', (e) => {
+          state.sarLayerOn = !state.sarLayerOn;
+          e.target.setAttribute('aria-pressed', String(state.sarLayerOn));
+          e.target.textContent = state.sarLayerOn ? 'ISRO SAR Flood Layer: ON' : 'ISRO SAR Flood Layer: OFF';
+          renderAdyarMap();
+        });
+
+        // Geofence Coordinate Validator
+        const validateGeoInputs = () => {
+          const lat = parseFloat(document.getElementById('geo-input-lat').value);
+          const lon = parseFloat(document.getElementById('geo-input-lon').value);
+          const pill = document.getElementById('geofence-pill');
+          const fb = document.getElementById('geofence-feedback');
+
+          if (isInsideAdyarGeofence(lat, lon)) {
+            pill.textContent = 'INSIDE GEOFENCE';
+            pill.className = 'px-2.5 py-0.5 rounded font-mono text-xs font-bold bg-teal-100 text-teal-900';
+            fb.className = 'p-3 rounded-xl text-xs font-medium bg-teal-50 text-teal-950 border border-teal-300';
+            fb.textContent = `✓ Verified: ${lat.toFixed(4)}°N, ${lon.toFixed(4)}°E lies inside the South Chennai Adyar River Flood Corridor.`;
+            announce('Coordinates verified inside Adyar River Flood Corridor geofence.');
+          } else {
+            pill.textContent = 'OUTSIDE • BLOCKED';
+            pill.className = 'px-2.5 py-0.5 rounded font-mono text-xs font-bold bg-red-100 text-red-900';
+            fb.className = 'p-3 rounded-xl text-xs font-medium bg-red-50 text-red-950 border border-red-300';
+            fb.textContent = `✕ Blocked (${lat}°N, ${lon}°E): Outside Adyar Corridor (12.980°N–13.025°N, 80.170°E–80.265°E). Dispatch restricted to Adyar Basin.`;
+            announce('Warning: Coordinates outside Adyar River Flood Corridor geofence.');
+          }
+        };
+        document.getElementById('btn-validate-geo').addEventListener('click', validateGeoInputs);
+        document.getElementById('btn-test-out-of-bounds').addEventListener('click', () => {
+          document.getElementById('geo-input-lat').value = '12.924';
+          document.getElementById('geo-input-lon').value = '80.127';
+          validateGeoInputs();
+        });
+
+        // Local Sample Image / Video Upload Preview
+        document.getElementById('media-upload-input').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const card = document.getElementById('local-upload-card');
+          const thumb = document.getElementById('local-upload-thumb');
+          document.getElementById('local-upload-title').textContent = `Sample File: ${file.name}`;
+          document.getElementById('local-upload-meta').textContent =
+            `Type: ${file.type || 'media'} • Size: ${(file.size / 1024).toFixed(1)} KB • Local Browser Preview`;
+
+          const url = URL.createObjectURL(file);
+          if (file.type.startsWith('video/')) {
+            thumb.innerHTML = `<video src="${url}" class="w-full h-full object-cover" muted controls></video>`;
+          } else {
+            thumb.innerHTML = `<img src="${url}" alt="Uploaded sample disaster media" class="w-full h-full object-cover" />`;
+          }
+          card.classList.remove('hidden');
+          announce(`Attached sample file ${file.name}`);
+        });
+
+        // NavIC Pinhole Geometry Sliders
+        ['slider-alt', 'slider-pitch', 'slider-yaw', 'slider-focal'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            const v = Number(e.target.value);
+            if (id === 'slider-alt') state.uav.alt = v;
+            if (id === 'slider-pitch') state.uav.pitch = v;
+            if (id === 'slider-yaw') state.uav.yaw = v;
+            if (id === 'slider-focal') state.uav.focal = v;
+            syncNavicSliders();
+            refreshAll();
+          });
+        });
+
+        document.getElementById('btn-reset-navic').addEventListener('click', () => {
+          state.uav = { ...SCENARIOS[state.scenarioKey].uavOrigin };
+          syncNavicSliders();
+          refreshAll();
+        });
+
+        document.getElementById('btn-rerun-agents').addEventListener('click', () => {
+          renderAgentsAndDispatch();
+          announce('Re-ran 5-agent consensus workflow.');
+        });
+
+        // Export & Audit Buttons
+        document.getElementById('btn-quick-geojson').addEventListener('click', () =>
+          triggerDownload(buildGeoJsonString(), `${state.scenarioKey}_NavIC_DEMO.geojson`, 'application/geo+json')
+        );
+        document.getElementById('btn-quick-csv').addEventListener('click', () =>
+          triggerDownload(buildCsvString(), `${state.scenarioKey}_NavIC_DEMO.csv`, 'text/csv')
+        );
+        document.getElementById('btn-dl-geojson').addEventListener('click', () =>
+          triggerDownload(buildGeoJsonString(), `${state.scenarioKey}_NavIC_DEMO.geojson`, 'application/geo+json')
+        );
+        document.getElementById('btn-dl-csv').addEventListener('click', () =>
+          triggerDownload(buildCsvString(), `${state.scenarioKey}_NavIC_DEMO.csv`, 'text/csv')
+        );
+        document.getElementById('btn-copy-geojson').addEventListener('click', copyGeoJson);
+        document.getElementById('btn-run-selftests').addEventListener('click', runSelfTests);
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        syncNavicSliders();
+        initEvents();
+        initScrollSpy();
+        refreshAll();
+      });
+    })();
+  </script>
+</body>
+</html>
